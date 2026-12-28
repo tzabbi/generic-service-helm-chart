@@ -1,0 +1,195 @@
+image:
+  repository: ""
+  pullPolicy: IfNotPresent
+  tag: ""
+
+serviceAccount:
+  annotations: {}
+
+# Rules are bound to the ServiceAccount created by this chart.
+rbac:
+  role:
+    rules: []
+  clusterRole:
+    rules: []
+
+podLabels: {}
+podAnnotations: {}
+
+podSecurityContext: {}
+  # fsGroup: 2000
+
+securityContext: {}
+  # capabilities:
+  #   drop:
+  #   - ALL
+  # readOnlyRootFilesystem: true
+  # runAsNonRoot: true
+  # runAsUser: 1000
+
+hostNetwork: false
+
+ports: []
+# - name: ""
+#   containerPort: 0
+#   protocol: TCP
+
+service:
+  type: ClusterIP
+  externalTrafficPolicy: ""
+  loadBalancerIP: ""
+  loadBalancerClass: ""
+
+# Additional Services select the same pods without exposing these ports on the
+# main Service. Port ranges are inclusive and use the same port on the pod.
+additionalServices: []
+# - name: printer
+#   type: LoadBalancer
+#   loadBalancerClass: metallb
+#   loadBalancerIP: 192.168.0.251
+#   externalTrafficPolicy: Cluster
+#   ports:
+#     - name: mqtt
+#       port: 8883
+#       targetPort: 8883 # Optional; defaults to port.
+#       protocol: TCP # Optional; defaults to TCP.
+#   portRanges:
+#     - name: ftp # Prefix; <name>-<port> must fit in 15 characters.
+#       start: 50000
+#       end: 50100
+#       protocol: TCP # Optional; defaults to TCP.
+
+health:
+  enabled: true
+  startupProbeSeconds: 60
+  port: main
+  type: HTTP
+  path: /
+  httpHeaders: []
+  # - name: Host
+  #   value: example.com
+
+gateway:
+  host: ""
+  path: /
+  public: false
+  publicPath: /
+  port: main
+  publicRules: {}
+
+oidc:
+  clientId: ""
+  clientSecret: ""
+  # Optional cluster-wide SealedSecret ciphertext, never a plaintext API key.
+  # Requests with X-API-Key use API-key authentication instead of OIDC.
+  apiKey: ""
+
+replicas: 1
+strategyType: Recreate
+
+resources: {}
+  # limits:
+  #   cpu: 100m
+  #   memory: 128Mi
+  # requests:
+  #   cpu: 100m
+  #   memory: 128Mi
+
+nodeSelector: {}
+
+terminationGracePeriodSeconds: 30
+
+command: []
+
+args: []
+
+envs: []
+# - PLAIN_VALUE: example
+# - POD_IP:
+#     valueFrom:
+#       fieldRef:
+#         fieldPath: status.podIP
+# Define referenced variables in earlier list entries for $(NAME) expansion.
+
+secretEnvs: []
+
+configMaps: []
+# - name: ""
+#   defaultMode: 0644
+#   mountPath: ""
+#   subPath: ""
+#   content: ""
+
+hostPaths: []
+# - name: ""
+#   hostPath: ""
+#   containerPath: ""
+#   readOnly: false
+#   type: "DirectoryOrCreate"
+
+emptyDirs: []
+
+# - name: ""
+#   containerPath: ""
+
+initContainers: []
+
+envsubst:
+  image:
+    repository: ghcr.io/skaronator/envsubst
+    tag: "latest@sha256:372cf36d3d7c7ac06517aa4012fe7c19836e9c62ee3a4fe8e39e7423c49a4b15"
+  files: []
+  # - src:
+  #   dest:
+
+database:
+  enabled: false
+  resources: {}
+  hostPath: ""
+  rootPassword: ""
+  userPassword: ""
+  type: mariadb
+  mariadb:
+    image:
+      repository: mariadb
+      tag: "12.3.4@sha256:b34e1f2b9d369e43e98f3345357ad009bbbe05ccba97c83f1ee616b6f614d021"
+    backup:
+      schedule: "0 4 * * *"
+      image:
+        repository: fradelg/mysql-cron-backup
+        tag: "latest@sha256:88acfb6bd74c107569f8f5538fbe73ab589c4d004b56a1115612413db2e2a789"
+  postgresql:
+    image:
+      repository: postgres
+      tag: "17.12@sha256:1b1eb5b6a5814539681da4115da7c68dba070af277f94e0a771b05d3b2ff4b3a"
+    backup:
+      schedule: "0 4 * * *"
+      image:
+        repository: prodrigestivill/postgres-backup-local
+        tag: "17@sha256:a45a0dde69308e0d0934806699989779182d8c3d13a7416aa12350e39fdd0ca7"
+
+helper:
+  image:
+    repository: busybox
+    tag: "1.38.0@sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5"
+
+wait4x:
+  image:
+    repository: wait4x/wait4x
+    tag: "3.7.3@sha256:aae91ea65a38117ac07c84c7e1122691ac91c3b60529edcb8fe62292d105d8ff"
+
+vpn:
+  image:
+    repository: qmcgaw/gluetun
+    tag: "v3.41.3@sha256:fa19cc76b2af13d57a8d3dc3066f2ada061b1c761b8aecf989b3877c0486e027"
+  enabled: false
+  envs: []
+  secretEnvs: []
+
+homepage:
+  name: ""
+  description: ""
+  group: ""
+  icon: ""
+  weight: 50
+  widgetType: ""
